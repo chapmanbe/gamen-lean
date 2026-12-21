@@ -26,7 +26,14 @@ namespace Ref
 deriving instance Ord for Formula
 /-- Captured right after deriving: the most recent instance wins. -/
 def refOrd : Ord Formula := inferInstance
+-- Demote the re-derived instance at once, so nothing after this point (here
+-- or in files importing this one) resolves `compare` on `Formula` to it.
+-- (`attribute [-instance]` does not remove a derived instance at Lean 4.34.)
+attribute [instance 1] instOrdFormula_tests
 end Ref
+
+/-- The library's instance is in force again after `Ref`. -/
+example : (inferInstance : Ord Formula) = ⟨Formula.cmp⟩ := rfl
 
 /-- The old derived order. -/
 def refCompare (f g : Formula) : Ordering := Ref.refOrd.compare f g

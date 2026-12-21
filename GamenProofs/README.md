@@ -18,6 +18,13 @@ Definition 1.3), on well-formed models (every successor of a world is a
 world). Temporal, epistemic, STIT, deontic and ATL operators are not
 covered; `Formula.isBasic` is `false` on them and the theorems assume it.
 
+The tableau proofs (`Tableau/`, plan `plans/tableau-soundness-k-2026-12-21.md`)
+cover soundness of the K prover only, not completeness, and not the
+other systems (KT, KD, S4, S5 …), whose extra rules are not yet proved.
+`Order.lean` proves the orders behind the prover's `TreeSet`s lawful, which
+needed `Formula`'s derived `Ord` replaced by the structural `Formula.cmp`
+(same order, checked in `Tests/FormulaOrder.lean`).
+
 | Theorem | Says | B&D |
 |---|---|---|
 | `satisfies_correct` | `satisfies` never errors on basic formulas and returns `true` iff `Holds` | Def 1.7 |
@@ -33,6 +40,13 @@ covered; `Formula.isBasic` is `false` on them and the theorems assume it.
 | `thm26_D` … `thm26_five` | formula valid in the frame ⇒ property | Def 2.4, Thm 2.6 |
 | `defines_D` … `defines_five` | each formula defines its class of frames | Def 2.5 |
 | `satisfies_T` | in a reflexive model, `satisfies` returns `true` on □A → A | Thm 2.1 |
+| `closed_unsat` | a closed branch (σ T A and σ F A, or σ T ⊥) is unsatisfiable | Prop 6.5 |
+| `propositionalRule_sound` … `diamondTrueRule_sound` | each K rule keeps a satisfiable branch satisfiable | Tables 6.1–6.2 |
+| `applyAllRules_K_sound` | one expansion step of the K prover keeps some branch satisfiable | Thm 6.6 (step) |
+| `buildTableau_K_sound` | a tableau whose starting branch is satisfiable never closes | Thm 6.6 |
+| `tableauProves_K_sound` | `tableauProves systemK` closing for `ps ⊢ c` means `c` holds wherever `ps` do | Cor 6.7 |
+| `tableauConsistent_K_sound` | `tableauConsistent systemK` answering "inconsistent" means no world satisfies the set | Cor 6.7 |
+| `tableauProves_K_entails` | when the K tableau proves `ps ⊢ c`, `entails m ps c` returns `true` on every well-formed model | Cor 6.7, Def 1.23 |
 
 Every theorem is audited in `Tests/GamenProofs.lean`: the build fails if a
 proof uses anything beyond `propext`, `Quot.sound` and `Classical.choice`

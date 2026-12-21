@@ -7,6 +7,7 @@ import GamenProofs.Order
 import GamenProofs.Tableau.Branch
 import GamenProofs.Tableau.Rules
 import GamenProofs.Tableau.Step
+import GamenProofs.Tableau.Soundness
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -58,6 +59,10 @@ open Gamen GamenProofs
   onBranch_sameContent inv_sameContent sat_sameContent good_stack getElem!_mem forIn_early
   tryPriority1Pass_sound tryWitnessPass_K tryWitnessCreatingPass_sound tryBoxFalsePass_sound
   tryDiamondTruePass_sound tryBetaPass_sound orElse_eq_some applyAllRules_K_sound
+  -- Tableau.Soundness: Theorem 6.6, Corollary 6.7
+  find_zip_get mem_set_of_ne self_mem_set mem_splice mem_splice_of_ne finished_ne_closed
+  go_sound buildTableau_K_sound proofAssumptions_spec tableauProves_K_sound
+  tableauConsistent_K_sound tableauProves_K_entails
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

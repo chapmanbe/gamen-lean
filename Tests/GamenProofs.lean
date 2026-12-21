@@ -3,6 +3,7 @@ import GamenProofs.Bridge
 import GamenProofs.WellFormed
 import GamenProofs.NNF
 import GamenProofs.Correspondence
+import GamenProofs.Order
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -28,8 +29,17 @@ open Gamen GamenProofs
   forIn_ok_all foldl_insert_succ mkFrame_wellFormed mkModel_wellFormed
   -- NNF
   nnf_basic_and_holds isBasic_toNNF isBasic_pushNeg holds_toNNF holds_pushNeg satisfies_toNNF
+  -- Order: lexicographic helpers, Atom, Formula, Sign, Prefix, PrefixedFormula
+  then_eq_eq then_swap lex_isLE_trans lex_formula lex_inst
+  atom_compare_eq atom_compare_eq_iff
+  cmp_of_ne ctorIdx_eq_of_eq cmp_eq_iff_of_ne cmp_eq_iff formula_compare_eq_iff
+  swap_of_ne cmp_swap_rev cmp_swap formula_compare_swap nat_le_of_isLE idx_le_of_isLE
+  trans_of_idx cmp_isLE_trans formula_compare_isLE_trans
+  sign_compare_eq_iff sign_compare_swap sign_compare_isLE_trans
+  prefix_compare_eq prefix_compare_eq_iff
+  pf_compare_eq pf_compare_eq_iff pf_compare_swap pf_compare_isLE_trans
   -- Correspondence: Std helpers
-  treeSet_all_eq_toList_all treeSet_all_eq_true atom_compare_eq mem_singleton holds_p_valP
+  treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks
   isSerial_iff isReflexive_iff isSymmetric_iff isTransitive_iff isEuclidean_iff
   -- Correspondence: Prop 1.19, Prop 1.13, Theorem 2.1, Theorem 2.6, Def 2.5
@@ -46,5 +56,12 @@ open Gamen GamenProofs
 #guard !(Formula.knowledge "a" (.atom "p")).isBasic
 #guard !(Formula.stit "a" (.atom "p")).isBasic
 #guard !(Formula.and (.atom "p") (.next (.atom "q"))).isBasic
+
+-- The order on formulas is unchanged by the hand-written `Formula.cmp`
+-- (constructor order, then fields); `Tests/FormulaOrder.lean` checks it
+-- against the derived order at scale.
+#guard compare (Formula.atom "p") (.atom "q") == .lt
+#guard compare (Formula.box .bot) (.and .bot .bot) == .gt
+#guard compare (Formula.knowledge "a" .bot) (.knowledge "b" .bot) == .lt
 
 end GamenProofsTests

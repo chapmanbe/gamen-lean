@@ -1,4 +1,5 @@
 import GamenProofs.Bridge
+import GamenProofs.Order
 import Gamen.FrameProperties
 
 /-!
@@ -44,20 +45,6 @@ theorem treeSet_all_eq_true {t : Std.TreeSet World} {p : World → Bool} :
     t.all p = true ↔ ∀ x ∈ t, p x = true := by
   rw [treeSet_all_eq_toList_all]
   simp [List.all_eq_true, Std.TreeSet.mem_toList]
-
-/-- The derived `Ord Atom` compares names. -/
-theorem atom_compare_eq (a b : Atom) : compare a b = compare a.name b.name := by
-  obtain ⟨a⟩ := a; obtain ⟨b⟩ := b
-  show (compare a b).then Ordering.eq = compare a b
-  cases compare a b <;> rfl
-
-scoped instance : Std.OrientedCmp (compare : Atom → Atom → Ordering) where
-  eq_swap := by
-    intro a b; rw [atom_compare_eq, atom_compare_eq]; exact Std.OrientedCmp.eq_swap
-
-scoped instance : Std.TransCmp (compare : Atom → Atom → Ordering) where
-  isLE_trans := by
-    intro a b c; simp only [atom_compare_eq]; exact Std.TransCmp.isLE_trans
 
 theorem mem_singleton {w v : World} : v ∈ (∅ : Std.TreeSet World).insert w ↔ v = w := by
   rw [Std.TreeSet.mem_insert]

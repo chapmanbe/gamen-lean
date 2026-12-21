@@ -1,6 +1,6 @@
 name = "gamen"
 version = "0.1.0"
-defaultTargets = ["Gamen", "Widgets", "Notebooks", "gamen-validate", "dcleg-service", "DclegProofs"]
+defaultTargets = ["Gamen", "Widgets", "Notebooks", "gamen-validate", "dcleg-service", "DclegProofs", "GamenProofs"]
 testDriver = "tests"
 # Never reuse artifacts from Lake's shared cache: `gamen-validate` stamps its
 # git commit in at compile time (`Validate/BuildInfo.lean`), and the cache is
@@ -44,6 +44,13 @@ globs = ["Notebooks.+"]
 [[lean_lib]]
 name = "DclegProofs"
 globs = ["DclegProofs.+"]
+
+# Machine-checked proofs that the `Gamen` model checker implements B&D:
+# a Prop-level spec of Definition 1.7 and theorems tying `satisfies` to it.
+# Imports `Gamen`, not Mathlib. Start at `GamenProofs/README.md`.
+[[lean_lib]]
+name = "GamenProofs"
+globs = ["GamenProofs.+"]
 
 [[lean_lib]]
 name = "Tests"

@@ -45,6 +45,7 @@ import Tests.SocialLaws
 import Tests.AngelsDemons
 import Tests.ProtocolFlat
 import Tests.DclegProofs
+import Tests.GamenProofs
 import Tests.DclegService
 import Tests.AtlirPruning
 

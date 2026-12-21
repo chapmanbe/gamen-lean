@@ -1,5 +1,7 @@
 import Tests.ManyValued
 import GamenProofs.Bridge
+import GamenProofs.WellFormed
+import GamenProofs.NNF
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -21,6 +23,10 @@ open Gamen GamenProofs
   holds_iff_abbrev holds_implies
   -- Bridge
   allM_correct anyM_correct satisfies_correct satisfies_eq_true_iff isTrueIn_correct
+  -- WellFormed
+  forIn_ok_all foldl_insert_succ mkFrame_wellFormed mkModel_wellFormed
+  -- NNF
+  nnf_basic_and_holds isBasic_toNNF isBasic_pushNeg holds_toNNF holds_pushNeg satisfies_toNNF
 
 -- `isBasic` is B&D Definition 1.2 plus `↔`, and nothing else.
 #guard (Formula.box (.implies (.atom "p") (.diamond (.atom "q")))).isBasic

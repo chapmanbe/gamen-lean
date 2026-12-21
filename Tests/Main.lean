@@ -317,6 +317,8 @@ def formulaCases : List Case := [
     && toString (⟨"p"⟩ : Atom) == "p"
     && (match p with | .atom n => n == "p" | _ => false)⟩,
   -- describe "Negation Normal Form (toNNF, isNNF)"
+  -- On the basic modal language, truth preservation is also proved:
+  -- `GamenProofs.satisfies_toNNF`. These cases still cover the other operators.
   ⟨"leaves atoms and Bot unchanged", p.toNNF == p && (Formula.bot : Formula).toNNF == .bot⟩,
   ⟨"preserves a literal (Not Atom)", np.toNNF == np⟩,
   ⟨"eliminates double negation", (Formula.not np).toNNF == p⟩,

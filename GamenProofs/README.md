@@ -24,10 +24,15 @@ covered; `Formula.isBasic` is `false` on them and the theorems assume it.
 | `satisfies_eq_true_iff` | the same, as one `↔` | Def 1.7 |
 | `isTrueIn_correct` | `isTrueIn` computes truth in a model | Def 1.9 |
 | `holds_iff_abbrev` | `↔` is the abbreviation `(A → B) ∧ (B → A)` | Def 1.3 |
+| `mkFrame_wellFormed`, `mkModel_wellFormed` | models built by `mkFrame`/`mkModel` are well formed, so the bridge's hypothesis always holds for them | Def 1.6 |
+| `holds_toNNF`, `holds_pushNeg` | `toNNF f` holds iff `f` does; `pushNeg f` iff `f` does not | Prop 1.8 (□/◇ cases) |
+| `satisfies_toNNF` | `toNNF` does not change what `satisfies` returns | |
 
 Every theorem is audited in `Tests/GamenProofs.lean`: the build fails if a
 proof uses anything beyond `propext`, `Quot.sound` and `Classical.choice`
 (so no `sorry` and no `native_decide`). Add each new theorem there.
 
 Checked by planting a bug (2026-12-21): making `◇` use `allM` in
-`Gamen/Semantics.lean` breaks `satisfies_correct`.
+`Gamen/Semantics.lean` breaks `satisfies_correct`; dropping `mkFrame`'s
+endpoint check breaks `mkFrame_wellFormed`; sending `pushNeg (□A)` to
+`□ (pushNeg A)` breaks `nnf_basic_and_holds`.

@@ -55,9 +55,41 @@ inductive Formula where
   | canAlways (agents : List String) (f : Formula)  -- ⟨⟨C⟩⟩Gφ
   | canEventually (agents : List String) (f : Formula)  -- ⟨⟨C⟩⟩Fφ
   | canUntil (agents : List String) (l r : Formula)     -- ⟨⟨C⟩⟩(φ U ψ)
-  deriving BEq, Ord, Hashable, Repr, DecidableEq, Inhabited
+  deriving BEq, Hashable, Repr, DecidableEq, Inhabited
 
 namespace Formula
+
+/-- The order on formulas: constructors in declaration order, then fields
+left to right. This is exactly the order `deriving Ord` gives (and
+Haskell's derived `Ord`, which `abstractModal`'s atom numbering relies
+on). It is written by hand because Lean implements a derived `compare` on
+a recursive type as an `opaque` function, about which nothing can be
+proved; this one is structurally recursive, so `GamenProofs` can show it
+is a lawful order. `Tests/FormulaOrder.lean` checks it against the
+derived order. -/
+def cmp : Formula → Formula → Ordering
+  | .bot, .bot => .eq
+  | .atomF a, .atomF b => compare a b
+  | .not f, .not g | .box f, .box g | .diamond f, .diamond g
+  | .futureBox f, .futureBox g | .futureDiamond f, .futureDiamond g
+  | .pastBox f, .pastBox g | .pastDiamond f, .pastDiamond g
+  | .groupStit f, .groupStit g | .next f, .next g => cmp f g
+  | .and l r, .and l' r' | .or l r, .or l' r' | .implies l r, .implies l' r'
+  | .iff l r, .iff l' r' | .since l r, .since l' r' | .until l r, .until l' r'
+  | .announce l r, .announce l' r' => (cmp l l').then (cmp r r')
+  | .knowledge a f, .knowledge b g | .belief a f, .belief b g | .stit a f, .stit b g
+  | .choiceDiamond a f, .choiceDiamond b g | .ought a f, .ought b g
+  | .permitted a f, .permitted b g => (compare a b).then (cmp f g)
+  | .rankedBelief a k f, .rankedBelief b n g =>
+    (compare a b).then ((compare k n).then (cmp f g))
+  | .coalition a f, .coalition b g | .canNext a f, .canNext b g
+  | .canAlways a f, .canAlways b g | .canEventually a f, .canEventually b g =>
+    (compare a b).then (cmp f g)
+  | .canUntil a l r, .canUntil b l' r' =>
+    (compare a b).then ((cmp l l').then (cmp r r'))
+  | f, g => compare f.ctorIdx g.ctorIdx
+
+instance : Ord Formula := ⟨cmp⟩
 
 /-- `Formula.atom "p"` builds and matches an atom by name. Lean's analog of
 the Haskell `pattern Atom` synonym: `@[match_pattern]` lets it appear in

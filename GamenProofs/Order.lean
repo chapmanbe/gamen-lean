@@ -280,4 +280,24 @@ scoped instance : Std.LawfulEqCmp (compare : PrefixedFormula → PrefixedFormula
   eq_of_compare := pf_compare_eq_iff.mp
   compare_self := pf_compare_eq_iff.mpr rfl
 
+-- --------------------------------------------------------------------
+-- Lawful `BEq` (derived `BEq` is structural, but Lean derives no
+-- `LawfulBEq` unless asked)
+-- --------------------------------------------------------------------
+
+deriving instance ReflBEq, LawfulBEq for Sign
+deriving instance ReflBEq, LawfulBEq for Atom
+deriving instance ReflBEq, LawfulBEq for Formula
+
+deriving instance ReflBEq, LawfulBEq for Prefix
+deriving instance ReflBEq, LawfulBEq for PrefixedFormula
+
+scoped instance : Std.LawfulBEqCmp (compare : Prefix → Prefix → Ordering) where
+  compare_eq_iff_beq := by intro a b; rw [prefix_compare_eq_iff, beq_iff_eq]
+scoped instance : Std.LawfulBEqCmp (compare : PrefixedFormula → PrefixedFormula → Ordering) where
+  compare_eq_iff_beq := by intro a b; rw [pf_compare_eq_iff, beq_iff_eq]
+
+theorem formula_beq_iff {a b : Formula} : (a == b) = true ↔ a = b := beq_iff_eq
+theorem sign_beq_iff {a b : Sign} : (a == b) = true ↔ a = b := beq_iff_eq
+
 end GamenProofs

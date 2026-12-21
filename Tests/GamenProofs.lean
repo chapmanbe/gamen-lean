@@ -4,6 +4,7 @@ import GamenProofs.WellFormed
 import GamenProofs.NNF
 import GamenProofs.Correspondence
 import GamenProofs.Order
+import GamenProofs.Tableau.Branch
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -38,6 +39,13 @@ open Gamen GamenProofs
   sign_compare_eq_iff sign_compare_swap sign_compare_isLE_trans
   prefix_compare_eq prefix_compare_eq_iff
   pf_compare_eq pf_compare_eq_iff pf_compare_swap pf_compare_isLE_trans
+  formula_beq_iff sign_beq_iff
+  -- Tableau.Branch: Defs 6.3-6.4, invariants, Prop 6.5
+  prefixOK_mono interp_congr formulas_append mem_append onBranch_append coherent_append
+  inv_append contains_iff_mem_formulas addUnique_spec satWith_addUnique_same
+  isChildOf_iff extend_isChildOf mem_childrenOf freshPrefix_def freshPrefix_eq
+  freshPrefix_isChildOf extend_inj freshPrefix_not_mem fresh_prefixOK fresh_not_onBranch
+  closed_unsat mem_ofList_formulas inv_ofList satWith_ofList_root
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

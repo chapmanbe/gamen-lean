@@ -5,6 +5,7 @@ import GamenProofs.NNF
 import GamenProofs.Correspondence
 import GamenProofs.Order
 import GamenProofs.Tableau.Branch
+import GamenProofs.Tableau.Rules
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -46,6 +47,12 @@ open Gamen GamenProofs
   isChildOf_iff extend_isChildOf mem_childrenOf freshPrefix_def freshPrefix_eq
   freshPrefix_isChildOf extend_inj freshPrefix_not_mem fresh_prefixOK fresh_not_onBranch
   closed_unsat mem_ofList_formulas inv_ofList satWith_ofList_root
+  -- Tableau.Rules: Tables 6.1-6.2
+  onBranch_of_mem stack_same split_same propositionalRule_sound onBranch_of_child
+  boxTrueRule_sound diamondFalseRule_sound prefix_ext interp_extend satPF_congr stack_fresh
+  boxFalseRule_sound diamondTrueRule_sound sound_of_noRule futureRules_noRule
+  futureBoxTrueRule_sound futureBoxFalseRule_sound futureDiamondTrueRule_sound
+  futureDiamondFalseRule_sound tryRules_sound tryPriority1_K_sound
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

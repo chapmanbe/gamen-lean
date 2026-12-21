@@ -6,6 +6,7 @@ import GamenProofs.Correspondence
 import GamenProofs.Order
 import GamenProofs.Tableau.Branch
 import GamenProofs.Tableau.Rules
+import GamenProofs.Tableau.Step
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -53,6 +54,10 @@ open Gamen GamenProofs
   boxFalseRule_sound diamondTrueRule_sound sound_of_noRule futureRules_noRule
   futureBoxTrueRule_sound futureBoxFalseRule_sound futureDiamondTrueRule_sound
   futureDiamondFalseRule_sound tryRules_sound tryPriority1_K_sound
+  -- Tableau.Step: one expansion step
+  onBranch_sameContent inv_sameContent sat_sameContent good_stack getElem!_mem forIn_early
+  tryPriority1Pass_sound tryWitnessPass_K tryWitnessCreatingPass_sound tryBoxFalsePass_sound
+  tryDiamondTruePass_sound tryBetaPass_sound orElse_eq_some applyAllRules_K_sound
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

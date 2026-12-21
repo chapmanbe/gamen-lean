@@ -2,6 +2,7 @@ import Tests.ManyValued
 import GamenProofs.Bridge
 import GamenProofs.WellFormed
 import GamenProofs.NNF
+import GamenProofs.Correspondence
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -27,6 +28,16 @@ open Gamen GamenProofs
   forIn_ok_all foldl_insert_succ mkFrame_wellFormed mkModel_wellFormed
   -- NNF
   nnf_basic_and_holds isBasic_toNNF isBasic_pushNeg holds_toNNF holds_pushNeg satisfies_toNNF
+  -- Correspondence: Std helpers
+  treeSet_all_eq_toList_all treeSet_all_eq_true atom_compare_eq mem_singleton holds_p_valP
+  -- Correspondence: Table 2.1 properties vs. FrameProperties checks
+  isSerial_iff isReflexive_iff isSymmetric_iff isTransitive_iff isEuclidean_iff
+  -- Correspondence: Prop 1.19, Prop 1.13, Theorem 2.1, Theorem 2.6, Def 2.5
+  k_valid necessitation
+  table21_D table21_T table21_B table21_four table21_five
+  thm26_D thm26_T thm26_B thm26_four thm26_five
+  defines_D defines_T defines_B defines_four defines_five
+  satisfies_T
 
 -- `isBasic` is B&D Definition 1.2 plus `↔`, and nothing else.
 #guard (Formula.box (.implies (.atom "p") (.diamond (.atom "q")))).isBasic

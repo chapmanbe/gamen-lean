@@ -113,3 +113,18 @@ open Gamen GamenProofs
 #guard compare (Formula.knowledge "a" .bot) (.knowledge "b" .bot) == .lt
 
 end GamenProofsTests
+
+/-! Non-vacuity for the Table 6.4 theorems: each system proves its
+characteristic axiom, and K and K4 do not prove T. -/
+namespace SystemsNonVacuity
+open Gamen
+def p : Formula := .atomF ⟨"p"⟩
+#guard tableauProves systemKT 100 [] (.implies (.box p) p) == .definitely true
+#guard tableauProves systemKD 100 [] (.implies (.box p) (.diamond p)) == .definitely true
+#guard tableauProves systemK4 100 [] (.implies (.box p) (.box (.box p))) == .definitely true
+#guard tableauProves systemKB 100 [] (.implies p (.box (.diamond p))) == .definitely true
+#guard tableauProves systemS4 100 [] (.implies (.box p) (.box (.box p))) == .definitely true
+#guard tableauProves systemS5 100 [] (.implies (.diamond p) (.box (.diamond p))) == .definitely true
+#guard tableauProves systemK 100 [] (.implies (.box p) p) == .definitely false
+#guard tableauProves systemK4 100 [] (.implies (.box p) p) == .definitely false
+end SystemsNonVacuity

@@ -8,6 +8,7 @@ import GamenProofs.Tableau.Branch
 import GamenProofs.Tableau.Rules
 import GamenProofs.Tableau.Step
 import GamenProofs.Tableau.Soundness
+import GamenProofs.Tableau.Systems
 
 /-!
 # Axiom audit and checks for `GamenProofs`
@@ -67,6 +68,11 @@ open Gamen GamenProofs
   kClass_satIn_iff onBranch_addUnique_same closed_unsatIn tryPriority1_sound good_of_goodIn
   tryWitnessPass_sound applyAllRules_sound go_soundIn buildTableau_soundIn satIn_ofList_root
   tableauProves_soundIn tableauConsistent_soundIn entails_of_holds systemK_prefix systemK_witness
+  -- Tableau.Systems: Table 6.3 rules (Props 6.10-6.14)
+  symmetric_of_refl_eucl single_same parentOf_spec parent_onBranch
+  tBoxRule_sound tDiamondRule_sound dBoxRule_sound dDiamondRule_sound bBoxRule_sound
+  bDiamondRule_sound fourBoxRule_sound fourDiamondRule_sound fourRBoxRule_sound
+  fourRDiamondRule_sound
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

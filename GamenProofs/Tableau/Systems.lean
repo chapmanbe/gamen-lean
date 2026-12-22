@@ -293,4 +293,240 @@ theorem fourRDiamondRule_sound {P : Frame → Prop} (hP : ∀ fr, P fr → Eucli
     · cases hr
     · split at hr <;> cases hr
 
+-- --------------------------------------------------------------------
+-- Table 6.4: the systems
+-- --------------------------------------------------------------------
+
+/-! ### KT (reflexive) -/
+
+theorem systemKT_rules : ∀ r ∈ systemKT.usedPrefixRules, SoundIn (frameClass ReflexiveP) r := by
+  intro r hr
+  simp only [systemKT, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl
+  · exact tBoxRule_sound (fun _ h => h)
+  · exact tDiamondRule_sound (fun _ h => h)
+
+theorem systemKT_witness : ∀ r ∈ systemKT.witnessRules, SoundIn (frameClass ReflexiveP) r := by
+  intro r hr; simp [systemKT] at hr
+
+/-- B&D Table 6.4, KT (reflexive): if the tableau for `ps ⊢ c` closes, `c` holds
+at every world of every well-formed model with this frame property where
+all of `ps` hold. -/
+theorem tableauProves_KT_sound {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemKT n ps c = .definitely true) :
+    ∀ m, WellFormed m → ReflexiveP m.frame → ∀ w ∈ m.frame.worlds,
+      (∀ p ∈ ps, Holds m w p) → Holds m w c :=
+  fun m hwf hP w hw =>
+    tableauProves_soundIn systemKT_rules systemKT_witness hps hc h m w ⟨hwf, hP⟩ hw
+
+theorem tableauConsistent_KT_sound {fs : List Formula} {n : Nat}
+    (hb : ∀ p ∈ fs, p.isBasic = true) (h : tableauConsistent systemKT n fs = .definitely false) :
+    ¬ ∃ (m : Model) (w : World), WellFormed m ∧ ReflexiveP m.frame ∧ w ∈ m.frame.worlds ∧
+      ∀ p ∈ fs, Holds m w p :=
+  fun ⟨m, w, hm⟩ =>
+    tableauConsistent_soundIn systemKT_rules systemKT_witness hb h ⟨m, w, ⟨hm.1, hm.2.1⟩, hm.2.2.1, hm.2.2.2⟩
+
+theorem tableauProves_KT_entails {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemKT n ps c = .definitely true) {m : Model} (hwf : WellFormed m)
+    (hP : ReflexiveP m.frame) : entails m ps c = .ok true :=
+  entails_of_holds hwf hps hc fun w hw => tableauProves_KT_sound hps hc h m hwf hP w hw
+
+/-! ### KD (serial) -/
+
+theorem systemKD_rules : ∀ r ∈ systemKD.usedPrefixRules, SoundIn (frameClass SerialP) r := by
+  intro r hr; simp [systemKD] at hr
+
+theorem systemKD_witness : ∀ r ∈ systemKD.witnessRules, SoundIn (frameClass SerialP) r := by
+  intro r hr
+  simp only [systemKD, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl
+  · exact dBoxRule_sound (fun _ h => h)
+  · exact dDiamondRule_sound (fun _ h => h)
+
+/-- B&D Table 6.4, KD (serial): if the tableau for `ps ⊢ c` closes, `c` holds
+at every world of every well-formed model with this frame property where
+all of `ps` hold. -/
+theorem tableauProves_KD_sound {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemKD n ps c = .definitely true) :
+    ∀ m, WellFormed m → SerialP m.frame → ∀ w ∈ m.frame.worlds,
+      (∀ p ∈ ps, Holds m w p) → Holds m w c :=
+  fun m hwf hP w hw =>
+    tableauProves_soundIn systemKD_rules systemKD_witness hps hc h m w ⟨hwf, hP⟩ hw
+
+theorem tableauConsistent_KD_sound {fs : List Formula} {n : Nat}
+    (hb : ∀ p ∈ fs, p.isBasic = true) (h : tableauConsistent systemKD n fs = .definitely false) :
+    ¬ ∃ (m : Model) (w : World), WellFormed m ∧ SerialP m.frame ∧ w ∈ m.frame.worlds ∧
+      ∀ p ∈ fs, Holds m w p :=
+  fun ⟨m, w, hm⟩ =>
+    tableauConsistent_soundIn systemKD_rules systemKD_witness hb h ⟨m, w, ⟨hm.1, hm.2.1⟩, hm.2.2.1, hm.2.2.2⟩
+
+theorem tableauProves_KD_entails {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemKD n ps c = .definitely true) {m : Model} (hwf : WellFormed m)
+    (hP : SerialP m.frame) : entails m ps c = .ok true :=
+  entails_of_holds hwf hps hc fun w hw => tableauProves_KD_sound hps hc h m hwf hP w hw
+
+/-! ### K4 (transitive) -/
+
+theorem systemK4_rules : ∀ r ∈ systemK4.usedPrefixRules, SoundIn (frameClass TransitiveP) r := by
+  intro r hr
+  simp only [systemK4, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl
+  · exact fourBoxRule_sound (fun _ h => h)
+  · exact fourDiamondRule_sound (fun _ h => h)
+
+theorem systemK4_witness : ∀ r ∈ systemK4.witnessRules, SoundIn (frameClass TransitiveP) r := by
+  intro r hr; simp [systemK4] at hr
+
+/-- B&D Table 6.4, K4 (transitive): if the tableau for `ps ⊢ c` closes, `c` holds
+at every world of every well-formed model with this frame property where
+all of `ps` hold. -/
+theorem tableauProves_K4_sound {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemK4 n ps c = .definitely true) :
+    ∀ m, WellFormed m → TransitiveP m.frame → ∀ w ∈ m.frame.worlds,
+      (∀ p ∈ ps, Holds m w p) → Holds m w c :=
+  fun m hwf hP w hw =>
+    tableauProves_soundIn systemK4_rules systemK4_witness hps hc h m w ⟨hwf, hP⟩ hw
+
+theorem tableauConsistent_K4_sound {fs : List Formula} {n : Nat}
+    (hb : ∀ p ∈ fs, p.isBasic = true) (h : tableauConsistent systemK4 n fs = .definitely false) :
+    ¬ ∃ (m : Model) (w : World), WellFormed m ∧ TransitiveP m.frame ∧ w ∈ m.frame.worlds ∧
+      ∀ p ∈ fs, Holds m w p :=
+  fun ⟨m, w, hm⟩ =>
+    tableauConsistent_soundIn systemK4_rules systemK4_witness hb h ⟨m, w, ⟨hm.1, hm.2.1⟩, hm.2.2.1, hm.2.2.2⟩
+
+theorem tableauProves_K4_entails {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemK4 n ps c = .definitely true) {m : Model} (hwf : WellFormed m)
+    (hP : TransitiveP m.frame) : entails m ps c = .ok true :=
+  entails_of_holds hwf hps hc fun w hw => tableauProves_K4_sound hps hc h m hwf hP w hw
+
+/-! ### KTB (reflexive, symmetric; Lean name `systemKB`) -/
+
+theorem systemKB_rules : ∀ r ∈ systemKB.usedPrefixRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ SymmetricP fr)) r := by
+  intro r hr
+  simp only [systemKB, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl
+  · exact tBoxRule_sound (fun _ h => h.1)
+  · exact tDiamondRule_sound (fun _ h => h.1)
+  · exact bBoxRule_sound (fun _ h => h.2)
+  · exact bDiamondRule_sound (fun _ h => h.2)
+
+theorem systemKB_witness : ∀ r ∈ systemKB.witnessRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ SymmetricP fr)) r := by
+  intro r hr; simp [systemKB] at hr
+
+/-- B&D Table 6.4, KTB (reflexive, symmetric; Lean name `systemKB`): if the tableau for `ps ⊢ c` closes, `c` holds
+at every world of every well-formed model with this frame property where
+all of `ps` hold. -/
+theorem tableauProves_KB_sound {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemKB n ps c = .definitely true) :
+    ∀ m, WellFormed m → (ReflexiveP m.frame ∧ SymmetricP m.frame) →
+      ∀ w ∈ m.frame.worlds,
+      (∀ p ∈ ps, Holds m w p) → Holds m w c :=
+  fun m hwf hP w hw =>
+    tableauProves_soundIn systemKB_rules systemKB_witness hps hc h m w ⟨hwf, hP⟩ hw
+
+theorem tableauConsistent_KB_sound {fs : List Formula} {n : Nat}
+    (hb : ∀ p ∈ fs, p.isBasic = true) (h : tableauConsistent systemKB n fs = .definitely false) :
+    ¬ ∃ (m : Model) (w : World), WellFormed m ∧ (ReflexiveP m.frame ∧ SymmetricP m.frame) ∧
+      w ∈ m.frame.worlds ∧
+      ∀ p ∈ fs, Holds m w p :=
+  fun ⟨m, w, hm⟩ =>
+    tableauConsistent_soundIn systemKB_rules systemKB_witness hb h ⟨m, w, ⟨hm.1, hm.2.1⟩, hm.2.2.1, hm.2.2.2⟩
+
+theorem tableauProves_KB_entails {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemKB n ps c = .definitely true) {m : Model} (hwf : WellFormed m)
+    (hP : ReflexiveP m.frame ∧ SymmetricP m.frame) : entails m ps c = .ok true :=
+  entails_of_holds hwf hps hc fun w hw => tableauProves_KB_sound hps hc h m hwf hP w hw
+
+/-! ### S4 = KT4 (reflexive, transitive) -/
+
+theorem systemS4_rules : ∀ r ∈ systemS4.usedPrefixRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ TransitiveP fr)) r := by
+  intro r hr
+  simp only [systemS4, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl
+  · exact tBoxRule_sound (fun _ h => h.1)
+  · exact tDiamondRule_sound (fun _ h => h.1)
+  · exact fourBoxRule_sound (fun _ h => h.2)
+  · exact fourDiamondRule_sound (fun _ h => h.2)
+
+theorem systemS4_witness : ∀ r ∈ systemS4.witnessRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ TransitiveP fr)) r := by
+  intro r hr; simp [systemS4] at hr
+
+/-- B&D Table 6.4, S4 = KT4 (reflexive, transitive): if the tableau for `ps ⊢ c` closes, `c` holds
+at every world of every well-formed model with this frame property where
+all of `ps` hold. -/
+theorem tableauProves_S4_sound {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemS4 n ps c = .definitely true) :
+    ∀ m, WellFormed m → (ReflexiveP m.frame ∧ TransitiveP m.frame) →
+      ∀ w ∈ m.frame.worlds,
+      (∀ p ∈ ps, Holds m w p) → Holds m w c :=
+  fun m hwf hP w hw =>
+    tableauProves_soundIn systemS4_rules systemS4_witness hps hc h m w ⟨hwf, hP⟩ hw
+
+theorem tableauConsistent_S4_sound {fs : List Formula} {n : Nat}
+    (hb : ∀ p ∈ fs, p.isBasic = true) (h : tableauConsistent systemS4 n fs = .definitely false) :
+    ¬ ∃ (m : Model) (w : World), WellFormed m ∧ (ReflexiveP m.frame ∧ TransitiveP m.frame) ∧
+      w ∈ m.frame.worlds ∧
+      ∀ p ∈ fs, Holds m w p :=
+  fun ⟨m, w, hm⟩ =>
+    tableauConsistent_soundIn systemS4_rules systemS4_witness hb h ⟨m, w, ⟨hm.1, hm.2.1⟩, hm.2.2.1, hm.2.2.2⟩
+
+theorem tableauProves_S4_entails {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemS4 n ps c = .definitely true) {m : Model} (hwf : WellFormed m)
+    (hP : ReflexiveP m.frame ∧ TransitiveP m.frame) : entails m ps c = .ok true :=
+  entails_of_holds hwf hps hc fun w hw => tableauProves_S4_sound hps hc h m hwf hP w hw
+
+/-! ### S5 = KT4B (reflexive, transitive, euclidean) -/
+
+theorem systemS5_rules : ∀ r ∈ systemS5.usedPrefixRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ TransitiveP fr ∧ EuclideanP fr)) r := by
+  intro r hr
+  simp only [systemS5, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact tBoxRule_sound (fun _ h => h.1)
+  · exact tDiamondRule_sound (fun _ h => h.1)
+  · exact bBoxRule_sound (fun _ h => symmetric_of_refl_eucl h.1 h.2.2)
+  · exact bDiamondRule_sound (fun _ h => symmetric_of_refl_eucl h.1 h.2.2)
+  · exact fourBoxRule_sound (fun _ h => h.2.1)
+  · exact fourDiamondRule_sound (fun _ h => h.2.1)
+  · exact fourRBoxRule_sound (fun _ h => h.2.2)
+  · exact fourRDiamondRule_sound (fun _ h => h.2.2)
+
+theorem systemS5_witness : ∀ r ∈ systemS5.witnessRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ TransitiveP fr ∧ EuclideanP fr)) r := by
+  intro r hr; simp [systemS5] at hr
+
+/-- B&D Table 6.4, S5 = KT4B (reflexive, transitive, euclidean): if the tableau for `ps ⊢ c` closes, `c` holds
+at every world of every well-formed model with this frame property where
+all of `ps` hold. -/
+theorem tableauProves_S5_sound {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemS5 n ps c = .definitely true) :
+    ∀ m, WellFormed m → (ReflexiveP m.frame ∧ TransitiveP m.frame ∧ EuclideanP m.frame) →
+      ∀ w ∈ m.frame.worlds,
+      (∀ p ∈ ps, Holds m w p) → Holds m w c :=
+  fun m hwf hP w hw =>
+    tableauProves_soundIn systemS5_rules systemS5_witness hps hc h m w ⟨hwf, hP⟩ hw
+
+theorem tableauConsistent_S5_sound {fs : List Formula} {n : Nat}
+    (hb : ∀ p ∈ fs, p.isBasic = true) (h : tableauConsistent systemS5 n fs = .definitely false) :
+    ¬ ∃ (m : Model) (w : World), WellFormed m ∧ (ReflexiveP m.frame ∧ TransitiveP m.frame ∧ EuclideanP m.frame) ∧
+      w ∈ m.frame.worlds ∧
+      ∀ p ∈ fs, Holds m w p :=
+  fun ⟨m, w, hm⟩ =>
+    tableauConsistent_soundIn systemS5_rules systemS5_witness hb h ⟨m, w, ⟨hm.1, hm.2.1⟩, hm.2.2.1, hm.2.2.2⟩
+
+theorem tableauProves_S5_entails {ps : List Formula} {c : Formula} {n : Nat}
+    (hps : ∀ p ∈ ps, p.isBasic = true) (hc : c.isBasic = true)
+    (h : tableauProves systemS5 n ps c = .definitely true) {m : Model} (hwf : WellFormed m)
+    (hP : ReflexiveP m.frame ∧ TransitiveP m.frame ∧ EuclideanP m.frame) : entails m ps c = .ok true :=
+  entails_of_holds hwf hps hc fun w hw => tableauProves_S5_sound hps hc h m hwf hP w hw
+
 end GamenProofs

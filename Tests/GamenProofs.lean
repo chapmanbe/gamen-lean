@@ -73,6 +73,19 @@ open Gamen GamenProofs
   tBoxRule_sound tDiamondRule_sound dBoxRule_sound dDiamondRule_sound bBoxRule_sound
   bDiamondRule_sound fourBoxRule_sound fourDiamondRule_sound fourRBoxRule_sound
   fourRDiamondRule_sound
+  -- Tableau.Systems: Table 6.4
+  systemKT_rules systemKT_witness tableauProves_KT_sound tableauConsistent_KT_sound
+  tableauProves_KT_entails
+  systemKD_rules systemKD_witness tableauProves_KD_sound tableauConsistent_KD_sound
+  tableauProves_KD_entails
+  systemK4_rules systemK4_witness tableauProves_K4_sound tableauConsistent_K4_sound
+  tableauProves_K4_entails
+  systemKB_rules systemKB_witness tableauProves_KB_sound tableauConsistent_KB_sound
+  tableauProves_KB_entails
+  systemS4_rules systemS4_witness tableauProves_S4_sound tableauConsistent_S4_sound
+  tableauProves_S4_entails
+  systemS5_rules systemS5_witness tableauProves_S5_sound tableauConsistent_S5_sound
+  tableauProves_S5_entails
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

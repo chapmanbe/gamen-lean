@@ -63,6 +63,10 @@ open Gamen GamenProofs
   find_zip_get mem_set_of_ne self_mem_set mem_splice mem_splice_of_ne finished_ne_closed
   go_sound buildTableau_K_sound proofAssumptions_spec tableauProves_K_sound
   tableauConsistent_K_sound tableauProves_K_entails
+  -- Generalization over a semantic class (B&D §6.6)
+  kClass_satIn_iff onBranch_addUnique_same closed_unsatIn tryPriority1_sound good_of_goodIn
+  tryWitnessPass_sound applyAllRules_sound go_soundIn buildTableau_soundIn satIn_ofList_root
+  tableauProves_soundIn tableauConsistent_soundIn entails_of_holds systemK_prefix systemK_witness
   -- Correspondence: Std helpers
   treeSet_all_eq_toList_all treeSet_all_eq_true mem_singleton holds_p_valP
   -- Correspondence: Table 2.1 properties vs. FrameProperties checks

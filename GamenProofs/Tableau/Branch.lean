@@ -47,6 +47,27 @@ def SatWith (m : Model) (f : Prefix → World) (b : Branch) : Prop :=
 /-- The branch is satisfiable (B&D Definition 6.4). -/
 def SatBranch (b : Branch) : Prop := ∃ m f, SatWith m f b
 
+/-- A class of models for B&D §6.6 ("a rule is sound for a class of
+models"): a condition `C` on models, and a condition `Q` on the worlds an
+interpretation may use, closed under successors in models of the class.
+`Q` is needed because the pilot's frame properties (`ReflexiveP` …) hold
+only on `fr.worlds`, while an interpretation may send a prefix anywhere. -/
+structure SemClass where
+  C : Model → Prop
+  Q : Model → World → Prop
+  closed : ∀ m, C m → ∀ w v, Q m w → v ∈ m.frame.accessible w → Q m v
+
+/-- The branch is satisfiable in a model of class `S`, by an
+interpretation that uses only `Q`-worlds. -/
+def SatIn (S : SemClass) (b : Branch) : Prop :=
+  ∃ m f, S.C m ∧ (∀ σ, OnBranch b σ → S.Q m (f σ)) ∧ SatWith m f b
+
+/-- All models, all worlds: the class of the K theorems. -/
+def kClass : SemClass := ⟨fun _ => True, fun _ _ => True, fun _ _ _ _ _ _ => trivial⟩
+
+theorem kClass_satIn_iff {b : Branch} : SatIn kClass b ↔ SatBranch b :=
+  ⟨fun ⟨m, f, _, _, hs⟩ => ⟨m, f, hs⟩, fun ⟨m, f, hs⟩ => ⟨m, f, trivial, fun _ _ => trivial, hs⟩⟩
+
 /-- The `members` and `prefixes` sets agree with the `formulas` array. -/
 def Coherent (b : Branch) : Prop :=
   (∀ pf, pf ∈ b.members ↔ pf ∈ b.formulas.toList) ∧ (∀ σ, σ ∈ b.prefixes ↔ OnBranch b σ)
@@ -185,6 +206,16 @@ theorem satWith_addUnique_same {m : Model} {f : Prefix → World} {b : Branch}
     · exact hs.2 x hx
     · exact (hadds x hx).2.2
 
+/-- Adding formulas at prefixes already on the branch adds no prefixes. -/
+theorem onBranch_addUnique_same {b : Branch} {adds : List PrefixedFormula} (h : Inv b)
+    (hadds : ∀ pf ∈ adds, OnBranch b pf.pfx ∧ pf.formula.isBasic = true) {σ : Prefix}
+    (hσ : OnBranch (b.addUnique adds) σ) : OnBranch b σ := by
+  have spec := addUnique_spec h fun pf hpf => ⟨(hadds pf hpf).2, h.2.1 _ (hadds pf hpf).1⟩
+  obtain ⟨x, hx, rfl⟩ := hσ
+  rcases (spec.2 x).mp hx with hx | hx
+  · exact ⟨x, hx, rfl⟩
+  · exact (hadds x hx).1
+
 -- --------------------------------------------------------------------
 -- Prefixes: children, fresh prefixes
 -- --------------------------------------------------------------------
@@ -282,6 +313,9 @@ theorem closed_unsat {b : Branch} (h : Inv b) (hc : b.isClosed = true) : ¬ SatB
     have h2 := hs _ hFmem
     simp only [SatPF, hT] at h1 h2
     exact h2 h1
+
+theorem closed_unsatIn {S : SemClass} {b : Branch} (h : Inv b) (hc : b.isClosed = true) :
+    ¬ SatIn S b := fun ⟨m, f, _, _, hs⟩ => closed_unsat h hc ⟨m, f, hs⟩
 
 -- --------------------------------------------------------------------
 -- The starting branch

@@ -21,6 +21,16 @@ invariants, and if `b` was satisfiable, so is some result. -/
 def Good (b : Branch) (bs : List Branch) : Prop :=
   (∀ b' ∈ bs, Inv b') ∧ (SatBranch b → ∃ b' ∈ bs, SatBranch b')
 
+variable {S : SemClass}
+
+/-- `Good`, for satisfiability in the class `S`. -/
+def GoodIn (S : SemClass) (b : Branch) (bs : List Branch) : Prop :=
+  (∀ b' ∈ bs, Inv b') ∧ (SatIn S b → ∃ b' ∈ bs, SatIn S b')
+
+theorem good_of_goodIn {b : Branch} {bs : List Branch} (h : GoodIn kClass b bs) : Good b bs :=
+  ⟨h.1, fun hs => let ⟨b', hb', hs'⟩ := h.2 (kClass_satIn_iff.mpr hs)
+    ⟨b', hb', kClass_satIn_iff.mp hs'⟩⟩
+
 /-- `b'` stores the same formulas as `b` (only bookkeeping fields differ). -/
 def SameContent (b b' : Branch) : Prop :=
   b'.formulas = b.formulas ∧ b'.members = b.members ∧ b'.prefixes = b.prefixes
@@ -38,15 +48,16 @@ theorem inv_sameContent {b b' : Branch} (h : SameContent b b') : Inv b → Inv b
       (hc σ ((onBranch_sameContent h).mp hσ))
   · rw [h.1] at hpf; exact ha pf hpf
 
-theorem sat_sameContent {b b' : Branch} (h : SameContent b b') : SatBranch b → SatBranch b' := by
-  rintro ⟨m, f, hi, hs⟩
-  refine ⟨m, f, interp_congr (fun _ => (onBranch_sameContent h).mp) hi, fun pf hpf => ?_⟩
+theorem sat_sameContent {b b' : Branch} (h : SameContent b b') : SatIn S b → SatIn S b' := by
+  rintro ⟨m, f, hC, hQ, hi, hs⟩
+  refine ⟨m, f, hC, fun σ hσ => hQ σ ((onBranch_sameContent h).mp hσ),
+    interp_congr (fun _ => (onBranch_sameContent h).mp) hi, fun pf hpf => ?_⟩
   rw [h.1] at hpf; exact hs pf hpf
 
 /-- A stack result of a sound rule, with its bookkeeping fields reset. -/
 theorem good_stack {b : Branch} {r : Rule} {pf : PrefixedFormula} {adds : List PrefixedFormula}
-    (hr : Sound r) (h : Inv b) (hm : pf ∈ b.formulas.toList) (he : r pf b = .stack adds)
-    {b' : Branch} (hs : SameContent (b.addUnique adds) b') : Good b [b'] := by
+    (hr : SoundIn S r) (h : Inv b) (hm : pf ∈ b.formulas.toList) (he : r pf b = .stack adds)
+    {b' : Branch} (hs : SameContent (b.addUnique adds) b') : GoodIn S b [b'] := by
   have := (hr b pf h hm).1 adds he
   refine ⟨fun x hx => ?_, fun hsat => ⟨b', by simp, sat_sameContent hs (this.2 hsat)⟩⟩
   simp only [List.mem_singleton] at hx; subst hx
@@ -76,14 +87,15 @@ theorem forIn_early {α γ : Type} {l : List α}
     · simp only [e] at h
       cases h; exact hg'
 
-theorem tryPriority1Pass_sound {b : Branch} {bs : List Branch} (h : Inv b)
-    (he : tryPriority1Pass systemK b = some bs) : Good b bs := by
+theorem tryPriority1Pass_sound {sys : System} (hsys : ∀ r ∈ sys.usedPrefixRules, SoundIn S r)
+    {b : Branch} {bs : List Branch} (h : Inv b)
+    (he : tryPriority1Pass sys b = some bs) : GoodIn S b bs := by
   unfold tryPriority1Pass at he
   simp only [Id.run, bind, pure] at he
   split at he
   · rename_i r hr
     cases he
-    refine forIn_early (Q := fun (r : Option (List Branch)) => ∀ bs, r = some bs → Good b bs)
+    refine forIn_early (Q := fun (r : Option (List Branch)) => ∀ bs, r = some bs → GoodIn S b bs)
       ?_ _ hr bs rfl
     intro i hi s
     simp only [List.mem_range'_1] at hi
@@ -98,7 +110,7 @@ theorem tryPriority1Pass_sound {b : Branch} {bs : List Branch} (h : Inv b)
       · exact .inl rfl
       · refine .inr ⟨_, fun bs' e => ?_, rfl⟩
         cases e
-        exact good_stack tryPriority1_K_sound h hmem hadds ⟨rfl, rfl, rfl⟩
+        exact good_stack (tryPriority1_sound hsys) h hmem hadds ⟨rfl, rfl, rfl⟩
     · exact .inl rfl
   · cases he
 
@@ -106,8 +118,8 @@ theorem tryWitnessPass_K : tryWitnessPass systemK b = none := rfl
 
 /-- `tryWitnessCreatingPass` with a sound rule. -/
 theorem tryWitnessCreatingPass_sound {isCandidate : PrefixedFormula → Bool} {rule : Rule}
-    (hr : Sound rule) {b : Branch} {bs : List Branch} (h : Inv b)
-    (he : tryWitnessCreatingPass isCandidate rule b = some bs) : Good b bs := by
+    (hr : SoundIn S rule) {b : Branch} {bs : List Branch} (h : Inv b)
+    (he : tryWitnessCreatingPass isCandidate rule b = some bs) : GoodIn S b bs := by
   unfold tryWitnessCreatingPass at he
   simp only [bind, Option.bind] at he
   split at he
@@ -124,7 +136,7 @@ theorem tryWitnessCreatingPass_sound {isCandidate : PrefixedFormula → Bool} {r
     · cases he
 
 theorem tryBoxFalsePass_sound {b : Branch} {bs : List Branch} (h : Inv b)
-    (he : tryBoxFalsePass b = some bs) : Good b bs :=
+    (he : tryBoxFalsePass b = some bs) : GoodIn S b bs :=
   tryWitnessCreatingPass_sound (tryRules_sound fun r hr => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl
@@ -132,21 +144,22 @@ theorem tryBoxFalsePass_sound {b : Branch} {bs : List Branch} (h : Inv b)
     · exact futureBoxFalseRule_sound) h he
 
 theorem tryDiamondTruePass_sound {b : Branch} {bs : List Branch} (h : Inv b)
-    (he : tryDiamondTruePass b = some bs) : Good b bs :=
+    (he : tryDiamondTruePass b = some bs) : GoodIn S b bs :=
   tryWitnessCreatingPass_sound (tryRules_sound fun r hr => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl
     · exact diamondTrueRule_sound
     · exact futureDiamondTrueRule_sound) h he
 
-theorem tryBetaPass_sound {b : Branch} {bs : List Branch} (h : Inv b)
-    (he : tryBetaPass systemK b = some bs) : Good b bs := by
+theorem tryBetaPass_sound {sys : System} (hsys : ∀ r ∈ sys.usedPrefixRules, SoundIn S r)
+    {b : Branch} {bs : List Branch} (h : Inv b)
+    (he : tryBetaPass sys b = some bs) : GoodIn S b bs := by
   unfold tryBetaPass at he
   simp only [Id.run, bind, pure] at he
   split at he
   · rename_i r hr
     cases he
-    refine forIn_early (Q := fun (r : Option (List Branch)) => ∀ bs, r = some bs → Good b bs)
+    refine forIn_early (Q := fun (r : Option (List Branch)) => ∀ bs, r = some bs → GoodIn S b bs)
       ?_ _ hr bs rfl
     intro i hi s
     simp only [List.mem_range] at hi
@@ -157,7 +170,7 @@ theorem tryBetaPass_sound {b : Branch} {bs : List Branch} (h : Inv b)
     · exact .inl rfl
     split
     · rename_i l r hlr
-      have hs := (tryPriority1_K_sound b _ h hmem).2 l r hlr
+      have hs := (tryPriority1_sound hsys b _ h hmem).2 l r hlr
       have hpar : SameContent b { b with expanded := b.expanded.insert i } := ⟨rfl, rfl, rfl⟩
       split
       · exact .inl rfl
@@ -198,25 +211,61 @@ theorem orElse_eq_some {α : Type} {a b : Option α} {x : α} (h : (a <|> b) = s
   | none => exact .inr h
   | some y => exact .inl h
 
-/-- **One expansion step of the K prover is sound.** -/
-theorem applyAllRules_K_sound {b : Branch} (h : Inv b) : Good b (applyAllRules systemK b) := by
-  have self : Good b [b] := ⟨fun x hx => by simp at hx; exact hx ▸ h, fun hs => ⟨b, by simp, hs⟩⟩
+/-- The system's witness rules (D□, D◇ for KD), run over every formula. -/
+theorem tryWitnessPass_sound {sys : System} (hw : ∀ r ∈ sys.witnessRules, SoundIn S r)
+    {b : Branch} {bs : List Branch} (h : Inv b) (he : tryWitnessPass sys b = some bs) :
+    GoodIn S b bs := by
+  unfold tryWitnessPass at he
+  simp only [Id.run, bind, pure] at he
+  split at he
+  · cases he
+  split at he
+  · rename_i r hr
+    cases he
+    rw [← Array.forIn_toList] at hr
+    refine forIn_early (Q := fun (r : Option (List Branch)) => ∀ bs, r = some bs → GoodIn S b bs)
+      ?_ _ hr bs rfl
+    intro pf hpf s
+    split
+    · exact .inl rfl
+    split
+    · rename_i adds hadds
+      split
+      · exact .inl rfl
+      · refine .inr ⟨_, fun bs' e => ?_, rfl⟩
+        cases e
+        exact good_stack (tryRules_sound hw) h hpf hadds ⟨rfl, rfl, rfl⟩
+    · exact .inl rfl
+  · cases he
+
+/-- **One expansion step is sound** for a system whose own rules are sound
+for the class `S`. -/
+theorem applyAllRules_sound {sys : System} (hp : ∀ r ∈ sys.usedPrefixRules, SoundIn S r)
+    (hw : ∀ r ∈ sys.witnessRules, SoundIn S r) {b : Branch} (h : Inv b) :
+    GoodIn S b (applyAllRules sys b) := by
+  have self : GoodIn S b [b] :=
+    ⟨fun x hx => by simp at hx; exact hx ▸ h, fun hs => ⟨b, by simp, hs⟩⟩
   unfold applyAllRules
   split
   · exact self
-  · cases hp : (tryPriority1Pass systemK b <|> tryBoxFalsePass b <|> tryDiamondTruePass b
-        <|> tryWitnessPass systemK b <|> tryBetaPass systemK b) with
+  · cases hpass : (tryPriority1Pass sys b <|> tryBoxFalsePass b <|> tryDiamondTruePass b
+        <|> tryWitnessPass sys b <|> tryBetaPass sys b) with
     | none => exact self
     | some bs =>
       simp only [Option.getD_some]
-      rcases orElse_eq_some hp with e | hp
-      · exact tryPriority1Pass_sound h e
-      rcases orElse_eq_some hp with e | hp
+      rcases orElse_eq_some hpass with e | hpass
+      · exact tryPriority1Pass_sound hp h e
+      rcases orElse_eq_some hpass with e | hpass
       · exact tryBoxFalsePass_sound h e
-      rcases orElse_eq_some hp with e | hp
+      rcases orElse_eq_some hpass with e | hpass
       · exact tryDiamondTruePass_sound h e
-      rcases orElse_eq_some hp with e | hp
-      · rw [tryWitnessPass_K] at e; cases e
-      · exact tryBetaPass_sound h hp
+      rcases orElse_eq_some hpass with e | hpass
+      · exact tryWitnessPass_sound hw h e
+      · exact tryBetaPass_sound hp h hpass
+
+/-- **One expansion step of the K prover is sound.** -/
+theorem applyAllRules_K_sound {b : Branch} (h : Inv b) : Good b (applyAllRules systemK b) :=
+  good_of_goodIn (applyAllRules_sound (fun r hr => by simp [systemK] at hr)
+    (fun r hr => by simp [systemK] at hr) h)
 
 end GamenProofs

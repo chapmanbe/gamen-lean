@@ -5,7 +5,7 @@ import GamenProofs.Correspondence
 # GamenProofs.Tableau.Systems
 
 Soundness of the extra modal rules of B&D Table 6.3 for the frame classes
-of Propositions 6.10–6.14, and of the provers built from them (Table 6.4):
+of Propositions 6.10–6.14, and of the provers built from them (Table 6.4, Corollary 6.15):
 `systemKT`, `systemKD`, `systemK4`, `systemKB` (KTB), `systemS4`,
 `systemS5`.
 
@@ -309,7 +309,7 @@ theorem systemKT_rules : ∀ r ∈ systemKT.usedPrefixRules, SoundIn (frameClass
 theorem systemKT_witness : ∀ r ∈ systemKT.witnessRules, SoundIn (frameClass ReflexiveP) r := by
   intro r hr; simp [systemKT] at hr
 
-/-- B&D Table 6.4, KT (reflexive): if the tableau for `ps ⊢ c` closes, `c` holds
+/-- B&D Corollary 6.15 (Table 6.4), KT (reflexive): if the tableau for `ps ⊢ c` closes, `c` holds
 at every world of every well-formed model with this frame property where
 all of `ps` hold. -/
 theorem tableauProves_KT_sound {ps : List Formula} {c : Formula} {n : Nat}
@@ -345,7 +345,7 @@ theorem systemKD_witness : ∀ r ∈ systemKD.witnessRules, SoundIn (frameClass 
   · exact dBoxRule_sound (fun _ h => h)
   · exact dDiamondRule_sound (fun _ h => h)
 
-/-- B&D Table 6.4, KD (serial): if the tableau for `ps ⊢ c` closes, `c` holds
+/-- B&D Corollary 6.15 (Table 6.4), KD (serial): if the tableau for `ps ⊢ c` closes, `c` holds
 at every world of every well-formed model with this frame property where
 all of `ps` hold. -/
 theorem tableauProves_KD_sound {ps : List Formula} {c : Formula} {n : Nat}
@@ -381,7 +381,7 @@ theorem systemK4_rules : ∀ r ∈ systemK4.usedPrefixRules, SoundIn (frameClass
 theorem systemK4_witness : ∀ r ∈ systemK4.witnessRules, SoundIn (frameClass TransitiveP) r := by
   intro r hr; simp [systemK4] at hr
 
-/-- B&D Table 6.4, K4 (transitive): if the tableau for `ps ⊢ c` closes, `c` holds
+/-- B&D Corollary 6.15 (Table 6.4), K4 (transitive): if the tableau for `ps ⊢ c` closes, `c` holds
 at every world of every well-formed model with this frame property where
 all of `ps` hold. -/
 theorem tableauProves_K4_sound {ps : List Formula} {c : Formula} {n : Nat}
@@ -419,7 +419,7 @@ theorem systemKB_rules : ∀ r ∈ systemKB.usedPrefixRules, SoundIn (frameClass
 theorem systemKB_witness : ∀ r ∈ systemKB.witnessRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ SymmetricP fr)) r := by
   intro r hr; simp [systemKB] at hr
 
-/-- B&D Table 6.4, KTB (reflexive, symmetric; Lean name `systemKB`): if the tableau for `ps ⊢ c` closes, `c` holds
+/-- B&D Corollary 6.15 (Table 6.4), KTB (reflexive, symmetric; Lean name `systemKB`): if the tableau for `ps ⊢ c` closes, `c` holds
 at every world of every well-formed model with this frame property where
 all of `ps` hold. -/
 theorem tableauProves_KB_sound {ps : List Formula} {c : Formula} {n : Nat}
@@ -459,7 +459,7 @@ theorem systemS4_rules : ∀ r ∈ systemS4.usedPrefixRules, SoundIn (frameClass
 theorem systemS4_witness : ∀ r ∈ systemS4.witnessRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ TransitiveP fr)) r := by
   intro r hr; simp [systemS4] at hr
 
-/-- B&D Table 6.4, S4 = KT4 (reflexive, transitive): if the tableau for `ps ⊢ c` closes, `c` holds
+/-- B&D Corollary 6.15 (Table 6.4), S4 = KT4 (reflexive, transitive): if the tableau for `ps ⊢ c` closes, `c` holds
 at every world of every well-formed model with this frame property where
 all of `ps` hold. -/
 theorem tableauProves_S4_sound {ps : List Formula} {c : Formula} {n : Nat}
@@ -503,7 +503,7 @@ theorem systemS5_rules : ∀ r ∈ systemS5.usedPrefixRules, SoundIn (frameClass
 theorem systemS5_witness : ∀ r ∈ systemS5.witnessRules, SoundIn (frameClass (fun fr => ReflexiveP fr ∧ TransitiveP fr ∧ EuclideanP fr)) r := by
   intro r hr; simp [systemS5] at hr
 
-/-- B&D Table 6.4, S5 = KT4B (reflexive, transitive, euclidean): if the tableau for `ps ⊢ c` closes, `c` holds
+/-- B&D Corollary 6.15 (Table 6.4), S5 = KT4B (reflexive, transitive, euclidean): if the tableau for `ps ⊢ c` closes, `c` holds
 at every world of every well-formed model with this frame property where
 all of `ps` hold. -/
 theorem tableauProves_S5_sound {ps : List Formula} {c : Formula} {n : Nat}

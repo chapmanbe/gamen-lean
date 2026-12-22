@@ -6,8 +6,10 @@ Plan: `plans/tableau-soundness-systems-2026-12-21.md`. Follows
 
 ## What is proved
 
-For each of `systemKT`, `systemKD`, `systemK4`, `systemKB` (which is KTB),
-`systemS4` and `systemS5`, and basic formulas:
+B&D Corollary 6.15 ("the tableau systems given in Table 6.4 are sound for
+the respective classes of models"), for each of `systemKT`, `systemKD`,
+`systemK4`, `systemKB` (which is KTB), `systemS4` and `systemS5`, and basic
+formulas:
 
 - `tableauProves_X_sound`: if the tableau for `ps ⊢ c` closes, then `c`
   holds at every world `w ∈ m.frame.worlds` of every well-formed model `m`

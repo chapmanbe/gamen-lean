@@ -50,9 +50,9 @@ needed `Formula`'s derived `Ord` replaced by the structural `Formula.cmp`
 | `tableauProves_K_entails` | when the K tableau proves `ps ⊢ c`, `entails m ps c` returns `true` on every well-formed model | Cor 6.7, Def 1.23 |
 | `SatIn`, `SoundIn`, `tableauProves_soundIn` | the K proof, for any class of models (a model condition, and the worlds an interpretation may use) and any system whose rules are sound for it; `kClass` gives back the K theorems | §6.6 |
 | `tBoxRule_sound` … `fourRDiamondRule_sound` | each Table 6.3 rule is sound for well-formed models with its frame property: T reflexive, D serial, B symmetric, 4 transitive, 4r euclidean | Props 6.10–6.14 |
-| `tableauProves_KT_sound`, `_KD_`, `_K4_`, `_KB_`, `_S4_`, `_S5_` | for basic `ps`, `c`: if the system's tableau closes for `ps ⊢ c`, then `c` holds at every world `w ∈ m.frame.worlds` of every well-formed model `m` with the Table 6.4 frame property (KB is KTB: reflexive, symmetric; S5: reflexive, transitive, euclidean) where all `ps` hold | Table 6.4, Cor 6.7 |
-| `tableauConsistent_X_sound` | for basic `fs`: a closed tableau means no world of a well-formed model of the class satisfies `fs` | Table 6.4, Cor 6.7 |
-| `tableauProves_X_entails` | for basic `ps`, `c`, on a well-formed model with the frame property: `entails m ps c` returns `true` | Table 6.4, Def 1.23 |
+| `tableauProves_KT_sound`, `_KD_`, `_K4_`, `_KB_`, `_S4_`, `_S5_` | for basic `ps`, `c`: if the system's tableau closes for `ps ⊢ c`, then `c` holds at every world `w ∈ m.frame.worlds` of every well-formed model `m` with the Table 6.4 frame property (KB is KTB: reflexive, symmetric; S5: reflexive, transitive, euclidean) where all `ps` hold | Cor 6.15, Table 6.4 |
+| `tableauConsistent_X_sound` | for basic `fs`: a closed tableau means no world of a well-formed model of the class satisfies `fs` | Cor 6.15, Table 6.4 |
+| `tableauProves_X_entails` | for basic `ps`, `c`, on a well-formed model with the frame property: `entails m ps c` returns `true` | Cor 6.15, Def 1.23 |
 
 Every theorem is audited in `Tests/GamenProofs.lean`: the build fails if a
 proof uses anything beyond `propext`, `Quot.sound` and `Classical.choice`
